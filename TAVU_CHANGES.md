@@ -59,6 +59,8 @@ code.
 - `app/src/main/java/com/philkes/notallyx/tavu/update/TavuUpdateCheck.kt` (new, same file in all
   TAVU apps), `res/values*/strings_tavu_update.xml` (new), provider in `AndroidManifest.xml`.
 - It needs a public repository and the release title "TAVU <version> (...)" that the CI writes.
+- `AndroidManifest.xml`: permission `INTERNET` (since 7.11.4.4). Upstream NotallyX has no network
+  access at all; without it the check failed silently. Only the update check uses it.
 
 ## 6. New files
 

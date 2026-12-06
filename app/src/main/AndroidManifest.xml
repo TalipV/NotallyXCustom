@@ -204,6 +204,33 @@
             </intent-filter>
         </receiver>
 
+        <!-- TAVU: widget with every note of one label -->
+        <receiver
+            android:name="com.philkes.notallyx.tavu.widget.TavuLabelWidgetProvider"
+            android:exported="false"
+            android:label="@string/tavu_label_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tavu_label_widget" />
+        </receiver>
+
+        <service
+            android:name="com.philkes.notallyx.tavu.widget.TavuLabelWidgetService"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <activity
+            android:name="com.philkes.notallyx.tavu.widget.TavuLabelWidgetConfigureActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- TAVU: looks for a newer version in our GitHub release -->
         <provider
             android:name="com.philkes.notallyx.tavu.update.TavuUpdateCheck"

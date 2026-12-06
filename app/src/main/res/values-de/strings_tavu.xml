@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAVU: own strings -->
+<resources>
+    <string name="tavu_label_widget_name">Label (alle Notizen)</string>
+    <string name="tavu_label_widget_description">Alle Notizen eines Labels zum Durchscrollen</string>
+    <string name="tavu_label_widget_pick">Label auswählen</string>
+    <string name="tavu_label_widget_empty">Keine Notizen mit dem Label %1$s</string>
+    <string name="tavu_label_widget_no_labels">Es gibt noch keine Labels</string>
+</resources>

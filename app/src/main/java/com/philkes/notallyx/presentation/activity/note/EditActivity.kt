@@ -131,8 +131,19 @@ abstract class EditActivity(private val type: Type) : LockedActivity<ActivityEdi
     override fun finish() {
         lifecycleScope.launch(Dispatchers.Main.immediate) {
             checkSave()
+            tavuOpenNotesListIfAlone()
             super.finish()
         }
+    }
+
+    /**
+     * TAVU: a note opened from a widget or a reminder is alone in its task, so "back" led to the home
+     * screen. Then the notes list opens instead. Notes shared from other apps go back there as before.
+     */
+    private fun tavuOpenNotesListIfAlone() {
+        if (!isTaskRoot) return
+        if (intent?.action in setOf(Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE)) return
+        startActivity(Intent(this, MainActivity::class.java))
     }
 
     protected open suspend fun checkSave() {

@@ -27,6 +27,7 @@ import com.philkes.notallyx.presentation.view.note.listitem.findChildrenPosition
 import com.philkes.notallyx.presentation.view.note.listitem.findParentPosition
 import com.philkes.notallyx.presentation.viewmodel.preference.NotallyXPreferences
 import com.philkes.notallyx.presentation.viewmodel.preference.Theme
+import com.philkes.notallyx.tavu.widget.TavuLabelWidgetProvider
 import com.philkes.notallyx.utils.embedIntentExtras
 import com.philkes.notallyx.utils.getOpenNotePendingIntent
 import com.philkes.notallyx.utils.isSystemInDarkMode
@@ -180,6 +181,8 @@ class WidgetProvider : AppWidgetProvider() {
                     locked = locked,
                 )
             }
+            // TAVU: the label widgets show the changed notes too
+            TavuLabelWidgetProvider.updateAll(context, locked)
         }
 
         fun updateWidget(

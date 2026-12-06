@@ -22,7 +22,7 @@ plugins {
 }
 
 // TAVU: own counter, the app shows <upstream version>.<tavuVersion>, e.g. 7.11.4.1
-val tavuVersion = 1
+val tavuVersion = 2
 
 android {
     namespace = "com.philkes.notallyx"
@@ -316,7 +316,8 @@ tasks.register<Copy>("installLocalGitHooks") {
     // chmod +rwx ./.git/hooks/pre-commit*
 }
 
-tasks.preBuild.dependsOn(tasks.named("installLocalGitHooks"), tasks.exportTranslationsToExcel)
+// TAVU: no ktfmt pre-commit hook (upstream installs it on every build; Talip does not want it)
+tasks.preBuild.dependsOn(tasks.exportTranslationsToExcel)
 
 tasks.register("generateChangelogs") {
     doLast {

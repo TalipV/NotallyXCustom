@@ -63,3 +63,34 @@ code.
 ## 6. New files
 
 - `CLAUDE.md`, `TAVU_CHANGES.md`.
+
+## 7. Empty lines in lists (since 7.11.4.2)
+
+- `presentation/viewmodel/edit/NoteModel.kt` (`getBaseNote`): empty items between others are kept, so
+  a list can have empty lines; only empty items at the end are dropped. Upstream dropped every empty
+  item when saving.
+
+## 8. Back from a note opened by a widget (since 7.11.4.2)
+
+- `presentation/activity/note/EditActivity.kt` (`tavuOpenNotesListIfAlone`): a note that is alone in
+  its task (opened from a widget or a reminder) opens the notes list when it is closed, instead of
+  going back to the home screen. Notes shared from other apps (`ACTION_SEND`) go back there as before.
+
+## 9. Label widget (since 7.11.4.2)
+
+- A second widget, "Label (all notes)": the label as a header, then every note of that label (pinned
+  first, newest first) with its whole text, to scroll through; lists show their items as lines with
+  ☐ / ☑. Tapping a note opens it. The label is chosen when the widget is added; tapping the empty
+  widget or "reconfigure" (long press) chooses again. Locked like upstream's widget when the app lock
+  is on.
+- `tavu/widget/TavuLabelWidgetProvider.kt`, `TavuLabelWidgetService.kt`, `TavuLabelWidgetFactory.kt`,
+  `TavuLabelWidgetConfigureActivity.kt` (new), `res/xml/tavu_label_widget.xml` (new), strings
+  `res/values*/strings_tavu.xml` (new), receiver, service and activity in `AndroidManifest.xml`.
+- `presentation/widget/WidgetProvider.kt` (`updateWidgets`): updates the label widgets too (notes
+  changed, app locked or unlocked). Notes open through upstream's `ACTION_OPEN_NOTE` / `ACTION_OPEN_LIST`.
+
+## 10. No ktfmt pre-commit hook (since 7.11.4.2)
+
+- `app/build.gradle.kts`: `preBuild` no longer depends on `installLocalGitHooks`, which copied a hook
+  into `.git/hooks` that formats Kotlin files with Gradle before every commit. `ktfmtPrecommit` and
+  `installLocalGitHooks` stay available by hand.

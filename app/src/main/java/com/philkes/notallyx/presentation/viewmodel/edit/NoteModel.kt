@@ -394,7 +394,9 @@ open class NoteModel(
     fun getBaseNote(): BaseNote {
         val spans = getFilteredSpans(body)
         val body = this.body.toString()
-        val nonEmptyItems = this.items.filter { item -> item.body.isNotEmpty() }
+        // TAVU: empty items in between are kept (as empty lines); only empty items at the end are
+        // dropped. Upstream dropped every empty item.
+        val nonEmptyItems = this.items.dropLastWhile { item -> item.body.isEmpty() }
         return BaseNote(
             id,
             type,

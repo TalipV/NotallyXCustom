@@ -37,8 +37,8 @@ refresh the rolling `latest` prerelease. Release builds are signed with the keys
 repository secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`); a build of `main` without them fails.
 
-Local builds run upstream's `preBuild` hooks: they install a ktfmt pre-commit hook into
-`.git/hooks` and rewrite `app/translations.xlsx` (revert that file, do not commit it).
+Local builds rewrite `app/translations.xlsx` (upstream's `preBuild`); revert that file, do not commit
+it. Upstream's ktfmt pre-commit hook is no longer installed (`TAVU_CHANGES.md`, section 10).
 
 ## Git
 

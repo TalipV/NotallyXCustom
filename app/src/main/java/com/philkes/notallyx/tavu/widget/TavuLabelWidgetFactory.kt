@@ -11,6 +11,8 @@ import com.philkes.notallyx.data.model.BaseNote
 import com.philkes.notallyx.data.model.Folder
 import com.philkes.notallyx.data.model.Type
 import com.philkes.notallyx.presentation.viewmodel.preference.NotallyXPreferences
+import com.philkes.notallyx.presentation.viewmodel.preference.displayBodySize
+import com.philkes.notallyx.presentation.viewmodel.preference.displayTitleSize
 import com.philkes.notallyx.presentation.widget.WidgetProvider
 import com.philkes.notallyx.presentation.widget.WidgetProvider.Companion.extractWidgetColors
 import kotlinx.coroutines.runBlocking

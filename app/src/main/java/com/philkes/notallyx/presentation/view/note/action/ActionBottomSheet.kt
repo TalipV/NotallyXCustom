@@ -1,13 +1,17 @@
 package com.philkes.notallyx.presentation.view.note.action
 
 import android.app.Dialog
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.annotation.ColorInt
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -57,7 +61,9 @@ open class ActionBottomSheet(
                 setPadding(8.dp, 18.dp, 8.dp, 8.dp)
             }
         scrollView.addView(layout)
-        actions.forEach { action ->
+        // TAVU: actions marked as icon-only come first, in one row, without labels
+        addTavuIconRow(actions.filter { it.tavuIconOnly })
+        actions.filterNot { it.tavuIconOnly }.forEach { action ->
             if (action.showDividerAbove) {
                 val divider =
                     View(context).apply {
@@ -138,6 +144,51 @@ open class ActionBottomSheet(
         return dialog
     }
 
+    private fun addTavuIconRow(iconActions: List<Action>) {
+        if (iconActions.isEmpty()) return
+        val row =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams =
+                    LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        )
+                        .apply { bottomMargin = 8.dp }
+            }
+        val background =
+            TypedValue().also {
+                requireContext()
+                    .theme
+                    .resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, it, true)
+            }
+        iconActions.forEach { action ->
+            val label = action.label ?: getString(action.labelResId)
+            val button =
+                ImageButton(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 48.dp, 1f)
+                    action.drawableResId?.let { setImageResource(it) }
+                    contentDescription = label
+                    TooltipCompat.setTooltipText(this, label)
+                    setBackgroundResource(background.resourceId)
+                    imageTintList =
+                        ColorStateList.valueOf(
+                            context.getColorFromAttr(
+                                com.google.android.material.R.attr.colorOnSurface
+                            )
+                        )
+                    isSelected = action.isSelected
+                    setOnClickListener {
+                        if (action.callback(this@ActionBottomSheet)) {
+                            dismiss()
+                        }
+                    }
+                }
+            row.addView(button)
+        }
+        layout.addView(row)
+    }
+
     fun hide() {
         (dialog as? BottomSheetDialog)?.behavior?.state = STATE_HIDDEN
     }
@@ -155,6 +206,8 @@ data class Action(
     val label: String? = null,
     val showDividerAbove: Boolean = false,
     val isSelected: Boolean = false,
+    // TAVU: shown as an icon in the row at the top of the sheet
+    val tavuIconOnly: Boolean = false,
     /**
      * On click callback.
      *

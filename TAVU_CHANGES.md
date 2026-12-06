@@ -94,3 +94,11 @@ code.
 - `app/build.gradle.kts`: `preBuild` no longer depends on `installLocalGitHooks`, which copied a hook
   into `.git/hooks` that formats Kotlin files with Gradle before every commit. `ktfmtPrecommit` and
   `installLocalGitHooks` stay available by hand.
+
+## 11. Shorter "..." menu in a note (since 7.11.4.3)
+
+- The actions from "Labels" to "Archive" except "Duplicate" and "Export" (labels, color, share,
+  delete, archive) are one row of icons at the top of the sheet; the label shows on a long press.
+  The other actions follow below as before.
+- `presentation/view/note/action/ActionBottomSheet.kt` (`Action.tavuIconOnly`, `addTavuIconRow`),
+  `MoreNoteBottomSheet.kt` (`TAVU_ICON_ACTIONS`).

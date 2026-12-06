@@ -18,6 +18,17 @@ class MoreNoteBottomSheet(
     companion object {
         const val TAG = "MoreNoteBottomSheet"
 
+        // TAVU: shown as icons in one row at the top (from "Labels" to "Archive", without
+        // "Duplicate" and "Export")
+        private val TAVU_ICON_ACTIONS =
+            setOf(
+                EditAction.LABELS,
+                EditAction.CHANGE_COLOR,
+                EditAction.SHARE,
+                EditAction.DELETE,
+                EditAction.ARCHIVE,
+            )
+
         internal fun createActions(
             model: NoteModel,
             actionHandler: NoteActionHandler,
@@ -41,7 +52,7 @@ class MoreNoteBottomSheet(
                         model.type,
                         model.isPinnedToStatus,
                     )
-                Action(title, icon) { _ ->
+                Action(title, icon, tavuIconOnly = editAction in TAVU_ICON_ACTIONS) { _ ->
                     actionHandler.handleAction(editAction)
                     true
                 }

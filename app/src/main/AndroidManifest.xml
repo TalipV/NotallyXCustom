@@ -204,6 +204,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- TAVU: looks for a newer version in our GitHub release -->
+        <provider
+            android:name="com.philkes.notallyx.tavu.update.TavuUpdateCheck"
+            android:authorities="${applicationId}.tavu.update"
+            android:exported="false" />
+
     </application>
 
 </manifest>

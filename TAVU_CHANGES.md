@@ -1,0 +1,65 @@
+# Changes against upstream NotallyX
+
+This file lists every place where this fork (NotallyX TAVU) differs from the original NotallyX.
+Keep it complete: every change to upstream files or new file is recorded here in the same commit.
+In the code, our changes are marked with `TAVU:` comments, so `git grep -n "TAVU"` finds them.
+
+## Upstream base
+
+| | |
+|---|---|
+| Upstream repository | https://github.com/Crustack/NotallyX (formerly PhilKes/NotallyX) |
+| Base | newest commit of upstream's `main`, after release `v7.11.4` |
+| Base commit | `39225b8e` (2026-10-30) |
+| Upstream version | 7.11.4 (versionCode 71140) |
+
+Full diff against upstream: `git diff 39225b8e main`.
+
+When upstream is merged, update this table and check every entry below against the new upstream
+code.
+
+## 1. Own app identity (installs next to the original app)
+
+- `app/build.gradle.kts`, build type `release`: `applicationIdSuffix = ".tavu"`, so the package is
+  `com.philkes.notallyx.tavu`. The `namespace` is unchanged. (`beta` keeps upstream's `.beta`.)
+- `app/src/release/res/values/strings_tavu.xml` (new): `app_name` is "NotallyX TAVU" (overrides
+  upstream's string, which is not touched).
+
+## 2. Versioning
+
+- `app/build.gradle.kts`: `tavuVersion` (own counter) as `versionNameSuffix` of `release`
+  (`7.11.4.1`); `versionCode` in CI = upstream's `app.versionCode` (`gradle.properties`) * 1000 +
+  run number.
+
+## 3. Release signing
+
+- `app/build.gradle.kts`: signing config `release` from the environment variables
+  `TAVU_KEYSTORE_FILE`, `TAVU_KEYSTORE_PASSWORD`, `TAVU_KEY_ALIAS`, `TAVU_KEY_PASSWORD`; without
+  them `release` uses the debug keystore. Upstream read its own Gradle properties and failed
+  without them.
+- `scripts/tavu-setup-signing.ps1` (new): created the keystore (alias `notallyx-tavu`, certificate
+  SHA-256 `0F:50:DF:DC:0B:EB:39:9E:44:ED:03:5B:1F:D3:AC:A7:B1:22:1C:E3:50:B3:04:87:D4:4A:13:E2:17:E1:23:D4`)
+  and set the repository secrets. Run once; it never overwrites a keystore.
+
+## 4. CI
+
+- `.github/workflows/build.yml` (new): builds `release` on pushes to `main` and PRs; pushes to `main`
+  refresh the prerelease `latest`. Skips `testReleaseUnitTest` and `generateChangelogs`, which
+  upstream's `assembleRelease` runs (the latter calls the GitHub API and rewrites
+  `gradle.properties`).
+- `.github/workflows/deploy.yaml`, `update-translation-coverage.yaml`: only `workflow_dispatch`
+  (upstream: on pushes to `main`, for its documentation site and README).
+
+## 5. Update check
+
+- Whenever the main screen comes to the front, the app reads the title of our GitHub release `latest`
+  in the background (at most every 5 minutes). If that version is newer than the installed one, a
+  dialog locks the app until that version is skipped ("Skip this version") or installed; "Open
+  download page" keeps it open. Errors (e.g. offline) show nothing.
+- `app/src/main/java/com/philkes/notallyx/tavu/update/TavuUpdateCheck.kt` (new, same file in all
+  TAVU apps), `res/values*/strings_tavu_update.xml` (new), provider in `AndroidManifest.xml`.
+- It needs a public repository and the release title "TAVU <version> (...)" that the CI writes.
+
+## 6. New files
+
+- `CLAUDE.md`, `TAVU_CHANGES.md`.

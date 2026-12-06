@@ -21,6 +21,9 @@ plugins {
     alias(libs.plugins.koin.compiler)
 }
 
+// TAVU: own counter, the app shows <upstream version>.<tavuVersion>, e.g. 7.11.4.1
+val tavuVersion = 1
+
 android {
     namespace = "com.philkes.notallyx"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -29,7 +32,12 @@ android {
         applicationId = "com.philkes.notallyx"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = project.findProperty("app.versionCode").toString().toInt()
+        // TAVU: CI passes -PtavuBuildNumber=<run number>, so every build installs as an update
+        versionCode =
+            project.findProperty("app.versionCode").toString().toInt().let { upstream ->
+                (findProperty("tavuBuildNumber") as String?)?.let { upstream * 1000 + it.toInt() }
+                    ?: upstream
+            }
         versionName = project.findProperty("app.versionName").toString()
         androidResources {
             localeFilters +=
@@ -76,12 +84,17 @@ android {
         }
     }
 
+    // TAVU: our keystore from the environment (CI secrets); without it release uses the debug
+    // keystore (upstream required its own Gradle properties)
     signingConfigs {
-        create("release") {
-            storeFile = file(providers.gradleProperty("RELEASE_STORE_FILE").get())
-            storePassword = providers.gradleProperty("RELEASE_STORE_PASSWORD").get()
-            keyAlias = providers.gradleProperty("RELEASE_KEY_ALIAS").get()
-            keyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").get()
+        val tavuKeystoreFile = System.getenv("TAVU_KEYSTORE_FILE")
+        if (!tavuKeystoreFile.isNullOrEmpty()) {
+            create("release") {
+                storeFile = file(tavuKeystoreFile)
+                storePassword = System.getenv("TAVU_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TAVU_KEY_ALIAS")
+                keyPassword = System.getenv("TAVU_KEY_PASSWORD")
+            }
         }
     }
 
@@ -92,6 +105,9 @@ android {
             resValue("string", "app_name", "NotallyX DEBUG")
         }
         release {
+            // TAVU: own package, installs next to the original NotallyX
+            applicationIdSuffix = ".tavu"
+            versionNameSuffix = ".$tavuVersion"
             isCrunchPngs = false
             isMinifyEnabled = true
             isShrinkResources = true
@@ -99,7 +115,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig =
+                signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         create("beta") {
             initWith(getByName("release"))

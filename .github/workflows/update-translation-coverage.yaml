@@ -1,11 +1,7 @@
 name: Update Translation Coverage in README
 
+# TAVU: only by hand; upstream runs this on pushes to main (README translation table), this fork does not need it
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - app/src/main/res/values*/strings.xml
   workflow_dispatch:
 
 jobs:

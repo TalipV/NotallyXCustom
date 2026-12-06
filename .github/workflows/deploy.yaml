@@ -1,14 +1,8 @@
 name: Deploy to GitHub Pages
 
+# TAVU: only by hand; upstream runs this on pushes to main (documentation site), this fork does not need it
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - documentation/**
   workflow_dispatch:
-    # Review gh actions docs if you want to further define triggers, paths, etc
-    # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#on
 
 jobs:
   build:

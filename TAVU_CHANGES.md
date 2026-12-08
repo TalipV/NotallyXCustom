@@ -104,3 +104,11 @@ code.
   The other actions follow below as before.
 - `presentation/view/note/action/ActionBottomSheet.kt` (`Action.tavuIconOnly`, `addTavuIconRow`),
   `MoreNoteBottomSheet.kt` (`TAVU_ICON_ACTIONS`).
+
+## 12. Widget: tapping a list item's text opens the note (since 7.11.4.5)
+
+- In the note widget, only the checkbox of a list item checks it off; tapping its text opens the
+  note, like tapping the title. Upstream's checkbox carried the text, so the whole row toggled.
+- `res/layout-v31/widget_list_item.xml`, `widget_list_child_item.xml` (checkbox without text plus
+  the `TextView` `CheckBoxText`), `presentation/widget/WidgetFactory.kt` (`getListItemView`). Below
+  Android 12 the text opens the note and the rest of the row still toggles.

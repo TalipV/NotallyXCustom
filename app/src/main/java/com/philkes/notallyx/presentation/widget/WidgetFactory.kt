@@ -122,8 +122,12 @@ class WidgetFactory(
             }
         return view.apply {
             val (_, controlsColor) = app.extractWidgetColors(list.color, preferences)
+            // TAVU: the text is its own view and opens the note; only the checkbox toggles
+            setListItemTextView(item, R.id.CheckBoxText, controlsColor)
+            val openNoteIntent = getWidgetOpenNoteIntent(list.type, list.id)
+            setOnClickFillInIntent(R.id.CheckBoxText, openNoteIntent)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setListItemTextView(item, R.id.CheckBox, controlsColor)
+                setOnClickFillInIntent(R.id.LinearLayout, openNoteIntent)
                 setCompoundButtonChecked(R.id.CheckBox, item.checked)
                 val checkIntent = getWidgetCheckedChangeIntent(list.id, index)
                 setOnCheckedChangeResponse(
@@ -136,7 +140,6 @@ class WidgetFactory(
                     ColorStateList.valueOf(controlsColor),
                 )
             } else {
-                setListItemTextView(item, R.id.CheckBoxText, controlsColor)
                 setImageViewResource(
                     R.id.CheckBox,
                     if (item.checked) R.drawable.checkbox_fill else R.drawable.checkbox_outline,

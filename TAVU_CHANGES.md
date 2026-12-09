@@ -112,3 +112,12 @@ code.
 - `res/layout-v31/widget_list_item.xml`, `widget_list_child_item.xml` (checkbox without text plus
   the `TextView` `CheckBoxText`), `presentation/widget/WidgetFactory.kt` (`getListItemView`). Below
   Android 12 the text opens the note and the rest of the row still toggles.
+
+## 13. Backspace at the start of a list item merges it into the item above (since 7.11.4.6)
+
+- Backspace with the cursor at the start of a non-empty item appends its text to the item above and
+  removes it, like deleting a line break; the cursor goes to the join. Undo restores both items.
+  Upstream only deleted empty items this way. Items with children (they would be deleted with it)
+  and merging into a checked item are left out.
+- `presentation/view/note/listitem/ListManager.kt` (`tavuMergeWithPrevious`),
+  `adapter/ListItemVH.kt` (key listener), test `TavuListManagerMergeTest.kt`.

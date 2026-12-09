@@ -207,6 +207,27 @@ class ListManager(
         return result
     }
 
+    /**
+     * TAVU: Backspace at the start of an item: appends its text to the item above and removes it,
+     * like deleting a line break. Not for items with children (they would be deleted with it) and
+     * not into a checked item.
+     *
+     * @return false if nothing was merged
+     */
+    fun tavuMergeWithPrevious(position: Int, text: String): Boolean {
+        if (position !in 1..items.lastIndex) return false
+        if (items[position].children.isNotEmpty() || items[position - 1].checked) return false
+        val stateBefore = getState()
+        val previous = items[position - 1]
+        val cursorPos = previous.body.length
+        delete(position, force = true, pushChange = false, allowFocusChange = false)
+        previous.body += text
+        adapter.notifyItemChanged(position - 1)
+        changeHistory.push(ListDeleteChange(stateBefore, getState(selectedPos = position - 1), this))
+        focusItem(position - 1, cursorPos)
+        return true
+    }
+
     /** @return position of the moved item afterwards and the moved item count. */
     fun move(positionFrom: Int, positionTo: Int): Pair<Int, Int> {
         val itemsCheckedBefore = itemsChecked?.toMutableList()?.cloneList()

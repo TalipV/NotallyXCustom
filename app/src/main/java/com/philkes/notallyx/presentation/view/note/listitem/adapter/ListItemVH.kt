@@ -207,6 +207,15 @@ class ListItemVH(
                         inCheckedList = inCheckedList,
                         force = false,
                     )
+                } else if (
+                    // TAVU: cursor at the start of a non-empty item: merge it into the one above
+                    event.action == KeyEvent.ACTION_DOWN &&
+                        keyCode == KeyEvent.KEYCODE_DEL &&
+                        !inCheckedList &&
+                        selectionStart == 0 &&
+                        selectionEnd == 0
+                ) {
+                    listManager.tavuMergeWithPrevious(absoluteAdapterPosition, text.toString())
                 } else {
                     false
                 }

@@ -120,4 +120,12 @@ code.
   Upstream only deleted empty items this way. Items with children (they would be deleted with it)
   and merging into a checked item are left out.
 - `presentation/view/note/listitem/ListManager.kt` (`tavuMergeWithPrevious`),
-  `adapter/ListItemVH.kt` (key listener), test `TavuListManagerMergeTest.kt`.
+  `adapter/ListItemVH.kt` (key listener), test `TavuListManagerEditTest.kt`.
+
+## 14. Enter in a list item moves the text after the cursor into the new item (since 7.11.4.7)
+
+- Enter (the keyboard's "next" key) splits the item at the cursor: the text after the cursor goes
+  into the new item below, with the cursor at its start, like a line break in a text. One undo
+  step. With the cursor at the end, an empty item is added as before (upstream always did that).
+- `presentation/view/note/listitem/ListManager.kt` (`tavuSplit`), `adapter/ListItemVH.kt`
+  (`setOnNextAction`), test `TavuListManagerEditTest.kt`.

@@ -192,7 +192,10 @@ class ListItemVH(
                     }
                 }
             }
-            setOnNextAction { listManager.add(bindingAdapterPosition + 1) }
+            // TAVU: the text after the cursor moves into the new item
+            setOnNextAction {
+                listManager.tavuSplit(bindingAdapterPosition, text.toString(), selectionStart)
+            }
             setOnKeyListener { _, keyCode, event ->
                 if (
                     event.action == KeyEvent.ACTION_DOWN &&

@@ -228,6 +228,24 @@ class ListManager(
         return true
     }
 
+    /**
+     * TAVU: Enter in an item: the text after the cursor moves into the new item below, like a line
+     * break in a text. One undo step.
+     */
+    fun tavuSplit(position: Int, text: String, cursor: Int) {
+        val after = text.substring(cursor.coerceIn(0, text.length))
+        if (after.isEmpty() || position !in items.indices) {
+            add(position + 1)
+            return
+        }
+        val stateBefore = getState()
+        items[position].body = text.substring(0, text.length - after.length)
+        adapter.notifyItemChanged(position)
+        add(position + 1, defaultNewItem(position + 1).apply { body = after }, pushChange = false)
+        changeHistory.push(ListAddChange(stateBefore, getState(selectedPos = position + 1), this))
+        focusItem(position + 1, 0)
+    }
+
     /** @return position of the moved item afterwards and the moved item count. */
     fun move(positionFrom: Int, positionTo: Int): Pair<Int, Int> {
         val itemsCheckedBefore = itemsChecked?.toMutableList()?.cloneList()

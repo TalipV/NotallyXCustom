@@ -7,8 +7,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** TAVU: Backspace at the start of an item merges it into the item above. */
-class TavuListManagerMergeTest : ListManagerTestBase() {
+/** TAVU: Enter and Backspace in list items behave like line breaks in a text. */
+class TavuListManagerEditTest : ListManagerTestBase() {
 
     @Test
     fun `merges the item into the one above and undo restores both`() {
@@ -31,5 +31,27 @@ class TavuListManagerMergeTest : ListManagerTestBase() {
         assertFalse(listManager.tavuMergeWithPrevious(0, "A"))
         assertFalse(listManager.tavuMergeWithPrevious(1, "B"))
         items.assertSize(6)
+    }
+
+    @Test
+    fun `splits the item at the cursor and undo restores it`() {
+        setSorting(ListItemSort.NO_AUTO_SORT)
+        items[1].body = "Hallo Bello"
+
+        listManager.tavuSplit(1, "Hallo Bello", 6)
+
+        items.assertOrder("A", "Hallo ", "Bello", "C", "D", "E", "F")
+
+        changeHistory.undo()
+        items.assertOrder("A", "Hallo Bello", "C", "D", "E", "F")
+    }
+
+    @Test
+    fun `cursor at the end adds an empty item`() {
+        setSorting(ListItemSort.NO_AUTO_SORT)
+
+        listManager.tavuSplit(1, "B", 1)
+
+        items.assertOrder("A", "B", "", "C", "D", "E", "F")
     }
 }

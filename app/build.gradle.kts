@@ -22,7 +22,7 @@ plugins {
 }
 
 // TAVU: own counter, the app shows <upstream version>.<tavuVersion>, e.g. 7.11.4.1
-val tavuVersion = 6
+val tavuVersion = 7
 
 android {
     namespace = "com.philkes.notallyx"
